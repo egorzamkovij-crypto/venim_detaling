@@ -42,14 +42,16 @@
       if (state.activeStep > 0) tg.BackButton.show();
       else tg.BackButton.hide();
 
-      if (state.activeStep === 5) {
+      if (state.activeStep === 5 && !state.bookedResult) {
         const est = calculateEstimate();
-        const label = est.total > 0
-          ? `Підтвердити запис (${est.isFrom ? 'від ' : '~'}${fmtMoney(est.total)})`
-          : 'Підтвердити запис';
+        const label = state.submitting
+          ? 'Зберігаємо запис...'
+          : (est.total > 0
+            ? `Підтвердити запис (${est.isFrom ? 'від ' : '~'}${fmtMoney(est.total)})`
+            : 'Підтвердити запис');
         tg.MainButton.setText(label);
         tg.MainButton.show();
-        if (validateBooking() === '') tg.MainButton.enable();
+        if (!state.submitting && validateBooking() === '') tg.MainButton.enable();
         else tg.MainButton.disable();
       } else {
         tg.MainButton.hide();
@@ -99,7 +101,9 @@
     clientName: '',
     phone: '',
     carPlate: '',
-    comment: ''
+    comment: '',
+    submitting: false,
+    bookedResult: null
   };
 
   function esc(str) {
@@ -286,6 +290,8 @@
     }
     if (stepIdx <= 5) {
       state.time = '';
+      state.bookedResult = null;
+      state.submitting = false;
     }
     state.activeStep = stepIdx;
   }
@@ -353,6 +359,7 @@
 
     return {
       source: 'telegram_miniapp',
+      tgUserId: (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id) || null,
       carType: state.carType ? { id: state.carType.id, label: state.carType.label, category: state.carType.priceCategory } : null,
       radius: state.radius,
       diskType: state.diskType ? { id: state.diskType.id, label: state.diskType.label, rollingKey: state.diskType.rollingKey } : null,
@@ -378,7 +385,8 @@
     return '';
   }
 
-  function submitBooking() {
+  async function submitBooking() {
+    if (state.submitting) return;
     const err = validateBooking();
     if (err) {
       haptic('error');
@@ -386,12 +394,43 @@
       return;
     }
     const payload = buildBookingPayload();
+
+    if (CFG.slotsApiUrl) {
+      state.submitting = true;
+      renderStepPanel();
+      try {
+        const res = await fetch(`${CFG.slotsApiUrl}?action=book`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json().catch(() => ({}));
+        state.submitting = false;
+        if (res.ok && data && data.ok) {
+          haptic('success');
+          state.bookedResult = { ...data, payload };
+          renderAll();
+          return;
+        }
+        haptic('error');
+        showToast(data.error || 'Не вдалося створити запис. Спробуйте ще раз.');
+        if (Array.isArray(data.free_slots)) {
+          state.slots = data.free_slots;
+          state.time = '';
+        }
+        renderStepPanel();
+        return;
+      } catch (_) {
+        state.submitting = false;
+      }
+    }
+
     if (inTelegram && typeof tg.sendData === 'function') {
       haptic('success');
       tg.sendData(JSON.stringify(payload));
     } else {
-      console.log('MiniApp booking payload:', payload);
-      showToast(`Заявку сформовано (~${fmtMoney(payload.estimatedTotal)}). У Telegram вона одразу піде в бота!`);
+      showToast('Немає зв\'язку із сервером. Перевірте інтернет і спробуйте ще раз.');
+      renderStepPanel();
     }
   }
 
@@ -498,6 +537,35 @@
         </div>
         <button type="button" class="btn-primary" id="btnToSummary">Далі — обрати дату і час →</button>`;
     } else if (step === 5) {
+      if (state.bookedResult) {
+        const br = state.bookedResult;
+        const p = br.payload || {};
+        const sumVal = Number(p.estimatedTotal) || Number(br.estimated_total) || 0;
+        const sumTxt = sumVal > 0 ? `${p.isFromPrice ? 'від ' : '~'}${fmtMoney(sumVal)}` : 'Уточнюється на місці';
+        panel.innerHTML = `
+          <div class="panel-head">
+            <div class="panel-title">✅ Запис підтверджено!</div>
+            <div class="panel-hint">Номер заявки: <strong>${esc(br.number || '')}</strong></div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-row"><span>Дата і час:</span><strong>${esc(br.date)} о ${esc(br.time)} (${esc(br.duration)} хв)</strong></div>
+            <div class="summary-row"><span>Авто:</span><strong>${esc(p.carType?.label || '')} · ${esc(p.radius || '')}${p.carPlate ? ` (${esc(p.carPlate)})` : ''}</strong></div>
+            <div class="summary-row"><span>Послуга:</span><strong>${esc(p.service?.label || '')} (${esc(p.wheelCount || 4)} кол.)</strong></div>
+            <div class="summary-row"><span>Клієнт:</span><strong>${esc(p.clientName || '')} · ${esc(p.phone || '')}</strong></div>
+            <div class="summary-row summary-total"><span>Орієнтовна сума:</span><strong>${esc(sumTxt)}</strong></div>
+          </div>
+          ${inTelegram ? '<button type="button" class="btn-primary" id="btnCloseMiniApp">Закрити</button>' : ''}
+          <button type="button" class="btn-primary" id="btnNewBooking" style="margin-top:8px;background:var(--bg-sec);color:var(--text);border:1px solid var(--border-strong)">Створити ще один запис</button>`;
+
+        const closeBtn = document.getElementById('btnCloseMiniApp');
+        if (closeBtn) closeBtn.addEventListener('click', () => { try { tg.close(); } catch (_) {} });
+        const newBtn = document.getElementById('btnNewBooking');
+        if (newBtn) newBtn.addEventListener('click', () => { resetFromStep(0); renderAll(); });
+        renderEstimateBar();
+        syncTelegramChrome();
+        return;
+      }
+
       const est = calculateEstimate();
       const d0 = localYMD(0);
       const d1 = localYMD(1);
@@ -571,7 +639,7 @@
           <textarea id="maComment" placeholder="Марка авто або побажання">${esc(state.comment)}</textarea>
         </div>
 
-        <button type="button" class="btn-primary" id="btnConfirmBooking">Підтвердити запис</button>`;
+        <button type="button" class="btn-primary" id="btnConfirmBooking" ${state.submitting ? 'disabled' : ''}>${state.submitting ? 'Зберігаємо запис...' : 'Підтвердити запис'}</button>`;
 
       document.getElementById('maDate').addEventListener('change', (e) => {
         if (e.target.value) {
