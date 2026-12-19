@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>TIRE SERVICE PRO — Онлайн-запис</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="header-title" id="workshopTitle">TIRE SERVICE PRO</div>
+      <div class="header-sub">Оберіть параметри авто та послугу — ціна порахується автоматично</div>
+    </header>
+
+    <!-- Cascading Steps Bar -->
+    <nav class="steps-bar" id="stepsBar" aria-label="Кроки вибору"></nav>
+
+    <!-- Active Step Panel -->
+    <main class="panel" id="stepPanel">
+      <div class="loading">Завантаження прайсу...</div>
+    </main>
+
+    <!-- Floating Estimate Bar -->
+    <div class="estimate-bar" id="estimateBar" style="display:none">
+      <div>
+        <div class="estimate-label">Орієнтовна вартість</div>
+        <div class="estimate-note" id="estimateNote"></div>
+      </div>
+      <div class="estimate-value" id="estimateValue">0 грн</div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script defer src="./app.js"></script>
+</body>
+</html>

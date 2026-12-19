@@ -1,0 +1,83 @@
+{
+  "workshopName": "TIRE SERVICE PRO",
+  "currency": "грн",
+  "slotsApiUrl": "https://vgdhfnebnxuqkkivndhe.supabase.co/functions/v1/telegram-booking-bot",
+  "defaultSchedule": {
+    "workStart": "08:00",
+    "workEnd": "19:00",
+    "breakStart": "13:00",
+    "breakEnd": "14:00",
+    "daysOff": [0]
+  },
+  "carTypes": [
+    { "id": "passenger", "label": "Легковий", "short": "Легковий", "priceCategory": "passenger" },
+    { "id": "crossover", "label": "Кросовер / SUV", "short": "Кросовер", "priceCategory": "suv" },
+    { "id": "offroad", "label": "Позашляховик", "short": "Позашляховик", "priceCategory": "suv" },
+    { "id": "van", "label": "Бус / Мікроавтобус", "short": "Бус", "priceCategory": "van" }
+  ],
+  "radii": ["R13", "R14", "R15", "R16", "R17", "R18", "R19", "R20", "R21", "R22"],
+  "diskTypes": [
+    { "id": "steel", "label": "Сталеві", "short": "Сталеві", "rollingKey": "steel", "surchargePct": 0 },
+    { "id": "alloy", "label": "Литі", "short": "Литі", "rollingKey": "alloy", "surchargePct": 0 },
+    { "id": "runflat", "label": "RunFlat / низький профіль", "short": "RunFlat", "rollingKey": "alloy", "surchargePct": 0, "note": "Можлива доплата за складність на місці" }
+  ],
+  "services": [
+    { "id": "seasonal", "label": "Сезонна перевзувка", "short": "Перевзувка", "mode": "full", "duration": 60, "defaultWheels": 4, "preset": "full4" },
+    { "id": "balance", "label": "Балансування", "short": "Балансування", "mode": "pos", "duration": 30, "defaultWheels": 4, "preset": "balance" },
+    { "id": "patch", "label": "Ремонт проколу / латка", "short": "Латка", "mode": "fixed_per_wheel", "fixedPrice": 100, "duration": 30, "defaultWheels": 1, "preset": "other", "note": "Латка PFN від 100 грн, кордова від 150 грн" },
+    { "id": "rolling", "label": "Рихтування диска", "short": "Рихтування", "mode": "rolling", "duration": 30, "defaultWheels": 1, "preset": "rolling" },
+    { "id": "storage", "label": "Сезонне зберігання", "short": "Зберігання", "mode": "fixed_flat", "fixedPrice": 1200, "duration": 30, "defaultWheels": 4, "preset": "other", "unit": "комплект" },
+    { "id": "pressure", "label": "Перевірка тиску / підкачка", "short": "Тиск / підкачка", "mode": "fixed_flat", "fixedPrice": 50, "duration": 15, "defaultWheels": 4, "preset": "other", "unit": "авто" }
+  ],
+  "wheelCounts": [
+    { "value": 1, "label": "1 колесо" },
+    { "value": 2, "label": "2 колеса" },
+    { "value": 4, "label": "4 колеса" }
+  ],
+  "extras": [
+    { "id": "valves", "label": "Нові вентилі", "priceType": "per_wheel", "price": 50, "unit": "шт" },
+    { "id": "sealant", "label": "Герметик борту", "priceType": "pos", "price": null, "unit": "колесо" },
+    { "id": "bags", "label": "Пакети для шин", "priceType": "per_wheel", "price": 15, "unit": "шт" }
+  ],
+  "prices": {
+    "passenger": {
+      "R13": { "pos": 90, "w4": 1080, "w2": 540 },
+      "R14": { "pos": 95, "w4": 1140, "w2": 570 },
+      "R15": { "pos": 100, "w4": 1200, "w2": 600 },
+      "R16": { "pos": 110, "w4": 1320, "w2": 660 },
+      "R17": { "pos": 120, "w4": 1440, "w2": 720 },
+      "R18": { "pos": 130, "w4": 1560, "w2": 780 },
+      "R19": { "pos": 140, "w4": 1680, "w2": 840 },
+      "R20": { "pos": 150, "w4": 1800, "w2": 900 },
+      "R21": { "pos": 160, "w4": 1920, "w2": 960 },
+      "R22": { "pos": 170, "w4": 2040, "w2": 1020 }
+    },
+    "suv": {
+      "R15": { "pos": 120, "w4": 1440, "w2": 720 },
+      "R16": { "pos": 130, "w4": 1560, "w2": 780 },
+      "R17": { "pos": 140, "w4": 1680, "w2": 840 },
+      "R18": { "pos": 150, "w4": 1800, "w2": 900 },
+      "R19": { "pos": 160, "w4": 1920, "w2": 960 },
+      "R20": { "pos": 170, "w4": 2040, "w2": 1020 },
+      "R21": { "pos": 180, "w4": 2160, "w2": 1080 },
+      "R22": { "pos": 190, "w4": 2280, "w2": 1140 }
+    },
+    "van": {
+      "R14": { "pos": 120, "w4": 1440, "w2": 720 },
+      "R15": { "pos": 130, "w4": 1560, "w2": 780 },
+      "R16": { "pos": 140, "w4": 1680, "w2": 840 }
+    },
+    "rolling": {
+      "R13": { "steel": 300, "alloy": 400 },
+      "R14": { "steel": 300, "alloy": 450, "van": 400 },
+      "R15": { "steel": 350, "alloy": 500, "van": 450 },
+      "R16": { "steel": 400, "alloy": 550, "van": 500 },
+      "R17": { "steel": 500, "alloy": 600 },
+      "R18": { "steel": null, "alloy": 700 },
+      "R19": { "steel": null, "alloy": 800 },
+      "R20": { "steel": null, "alloy": 900 },
+      "R21": { "steel": null, "alloy": 1000 },
+      "R22": { "steel": null, "alloy": 1100 }
+    }
+  }
+}
