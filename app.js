@@ -13,7 +13,7 @@
   let CFG = null;
   let toastTimer = null;
   const tg = (typeof window !== 'undefined' && window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
-  const inTelegram = Boolean(tg && tg.initData);
+  const inTelegram = Boolean(tg && ((tg.platform && tg.platform !== 'unknown') || tg.initData));
 
   function haptic(type = 'select') {
     try {
@@ -571,7 +571,7 @@
           <textarea id="maComment" placeholder="Марка авто або побажання">${esc(state.comment)}</textarea>
         </div>
 
-        ${inTelegram ? '' : '<button type="button" class="btn-primary" id="btnConfirmBooking">Підтвердити запис</button>'}`;
+        <button type="button" class="btn-primary" id="btnConfirmBooking">Підтвердити запис</button>`;
 
       document.getElementById('maDate').addEventListener('change', (e) => {
         if (e.target.value) {
