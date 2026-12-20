@@ -46,7 +46,7 @@
         const est = calculateEstimate();
         const label = state.submitting
           ? 'Зберігаємо запис...'
-          : (est.total > 0
+          : (CFG?.showPrices && est.total > 0
             ? `Підтвердити запис (${est.isFrom ? 'від ' : '~'}${fmtMoney(est.total)})`
             : 'Підтвердити запис');
         tg.MainButton.setText(label);
@@ -339,7 +339,7 @@
     const bar = document.getElementById('estimateBar');
     const valEl = document.getElementById('estimateValue');
     const noteEl = document.getElementById('estimateNote');
-    if (!state.service || state.activeStep === 5) {
+    if (!CFG?.showPrices || !state.service || state.activeStep === 5) {
       bar.style.display = 'none';
       return;
     }
@@ -456,11 +456,11 @@
       panel.innerHTML = `
         <div class="panel-head">
           <div class="panel-title">2. Оберіть радіус коліс</div>
-          <div class="panel-hint">Під кожним радіусом вказана базова ціна перевзувки 4 коліс</div>
+          <div class="panel-hint">${CFG.showPrices ? 'Під кожним радіусом вказана базова ціна перевзувки 4 коліс' : 'Оберіть діаметр коліс вашого автомобіля'}</div>
         </div>
         <div class="tiles-grid radii">
           ${radiiList.map(r => {
-            const entry = getRadiusPriceEntry(cat, r);
+            const entry = CFG.showPrices ? getRadiusPriceEntry(cat, r) : null;
             const pTxt = entry?.w4 ? `${entry.w4} ${CFG.currency}` : '';
             return `
               <button type="button" class="tile${state.radius === r ? ' selected' : ''}" data-pick-rad="${esc(r)}">
@@ -486,18 +486,21 @@
       panel.innerHTML = `
         <div class="panel-head">
           <div class="panel-title">4. Оберіть послугу</div>
-          <div class="panel-hint">Ціни розраховані для ${esc(state.carType?.short || '')} ${esc(state.radius || '')}</div>
+          <div class="panel-hint">${CFG.showPrices ? 'Ціни розраховані' : 'Оберіть потрібну послугу'} для ${esc(state.carType?.short || '')} ${esc(state.radius || '')}</div>
         </div>
         <div class="tiles-grid">
           ${CFG.services.map(s => {
-            const p = getServicePrice(s, s.defaultWheels);
-            const pTxt = p.sum != null
-              ? `${p.isFrom ? 'від ' : ''}${fmtMoney(p.sum)}${s.unit ? ` / ${s.unit}` : ` (${s.defaultWheels} кол.)`}`
-              : 'уточнюється';
+            let pTxt = '';
+            if (CFG.showPrices) {
+              const p = getServicePrice(s, s.defaultWheels);
+              pTxt = p.sum != null
+                ? `${p.isFrom ? 'від ' : ''}${fmtMoney(p.sum)}${s.unit ? ` / ${s.unit}` : ` (${s.defaultWheels} кол.)`}`
+                : 'уточнюється';
+            }
             return `
               <button type="button" class="tile${state.service?.id === s.id ? ' selected' : ''}" data-pick-srv="${esc(s.id)}">
                 <span class="tile-main">${esc(s.label)}</span>
-                <span class="tile-sub price">${esc(pTxt)}</span>
+                ${pTxt ? `<span class="tile-sub price">${esc(pTxt)}</span>` : ''}
               </button>`;
           }).join('')}
         </div>`;
@@ -511,7 +514,7 @@
         </div>
         <div class="tiles-grid cols-3">
           ${CFG.wheelCounts.map(wc => {
-            const p = getServicePrice(state.service, wc.value);
+            const p = CFG.showPrices ? getServicePrice(state.service, wc.value) : { sum: null };
             const pTxt = p.sum != null ? `${p.isFrom ? 'від ' : ''}${fmtMoney(p.sum)}` : '';
             return `
               <button type="button" class="tile${curW === wc.value ? ' selected' : ''}" data-pick-wheels="${wc.value}">
@@ -524,15 +527,15 @@
           <div class="extras-title">Додаткові роботи (необов'язково)</div>
           ${CFG.extras.map(ex => {
             const checked = state.extras.has(ex.id);
-            const ep = getExtraPrice(ex, curW);
-            const pTxt = ep != null ? `+${fmtMoney(ep)}` : 'за прайсом';
+            const ep = CFG.showPrices ? getExtraPrice(ex, curW) : null;
+            const pTxt = CFG.showPrices ? (ep != null ? `+${fmtMoney(ep)}` : 'за прайсом') : '';
             return `
               <label class="extra-row${checked ? ' checked' : ''}" data-extra-id="${esc(ex.id)}">
                 <span class="extra-left">
                   <input type="checkbox" ${checked ? 'checked' : ''} data-extra-cb="${esc(ex.id)}">
                   <span>${esc(ex.label)}</span>
                 </span>
-                <span class="extra-price">${esc(pTxt)}</span>
+                ${pTxt ? `<span class="extra-price">${esc(pTxt)}</span>` : ''}
               </label>`;
           }).join('')}
         </div>
@@ -553,7 +556,7 @@
             <div class="summary-row"><span>Авто:</span><strong>${esc(p.carType?.label || '')} · ${esc(p.radius || '')}${p.carPlate ? ` (${esc(p.carPlate)})` : ''}</strong></div>
             <div class="summary-row"><span>Послуга:</span><strong>${esc(p.service?.label || '')} (${esc(p.wheelCount || 4)} кол.)</strong></div>
             <div class="summary-row"><span>Клієнт:</span><strong>${esc(p.clientName || '')} · ${esc(p.phone || '')}</strong></div>
-            <div class="summary-row summary-total"><span>Орієнтовна сума:</span><strong>${esc(sumTxt)}</strong></div>
+            ${CFG.showPrices ? `<div class="summary-row summary-total"><span>Орієнтовна сума:</span><strong>${esc(sumTxt)}</strong></div>` : ''}
           </div>
           ${inTelegram ? '<button type="button" class="btn-primary" id="btnCloseMiniApp">Закрити</button>' : ''}
           <button type="button" class="btn-primary" id="btnNewBooking" style="margin-top:8px;background:var(--bg-sec);color:var(--text);border:1px solid var(--border-strong)">Створити ще один запис</button>`;
@@ -598,10 +601,10 @@
           <div class="summary-row"><span>Диски / шини:</span><strong>${esc(state.diskType?.label)}</strong></div>
           <div class="summary-row"><span>Послуга:</span><strong>${esc(state.service?.label)} (${state.wheelCount} кол.)</strong></div>
           ${extrasText ? `<div class="summary-row"><span>Додатково:</span><strong>${esc(extrasText)}</strong></div>` : ''}
-          <div class="summary-row summary-total">
+          ${CFG.showPrices ? `<div class="summary-row summary-total">
             <span>Орієнтовна сума:</span>
             <strong>${est.total > 0 ? `${est.isFrom ? 'від ' : '~'}${fmtMoney(est.total)}` : 'Уточнюється на місці'}</strong>
-          </div>
+          </div>` : ''}
         </div>
 
         <div class="form-group">
@@ -753,7 +756,7 @@
   async function init() {
     initTelegramWebApp();
     try {
-      const res = await fetch('./config.json?v=4', { cache: 'no-cache' });
+      const res = await fetch('./config.json?v=6', { cache: 'no-cache' });
       if (!res.ok) throw new Error('Не вдалося завантажити config.json');
       CFG = await res.json();
       const titleEl = document.getElementById('workshopTitle');

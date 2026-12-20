@@ -1,5 +1,6 @@
 {
-  "workshopName": "TIRE SERVICE PRO",
+  "workshopName": "VENOM DETAILING",
+  "showPrices": false,
   "currency": "грн",
   "slotsApiUrl": "https://vgdhfnebnxuqkkivndhe.supabase.co/functions/v1/telegram-booking-bot",
   "defaultSchedule": {
