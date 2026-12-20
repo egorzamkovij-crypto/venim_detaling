@@ -557,6 +557,7 @@
             <div class="summary-row"><span>Послуга:</span><strong>${esc(p.service?.label || '')} (${esc(p.wheelCount || 4)} кол.)</strong></div>
             <div class="summary-row"><span>Клієнт:</span><strong>${esc(p.clientName || '')} · ${esc(p.phone || '')}</strong></div>
             ${CFG.showPrices ? `<div class="summary-row summary-total"><span>Орієнтовна сума:</span><strong>${esc(sumTxt)}</strong></div>` : ''}
+            <div class="summary-note">ℹ️ Остаточну ціну оголошує майстер після огляду авто.</div>
           </div>
           ${inTelegram ? '<button type="button" class="btn-primary" id="btnCloseMiniApp">Закрити</button>' : ''}
           <button type="button" class="btn-primary" id="btnNewBooking" style="margin-top:8px;background:var(--bg-sec);color:var(--text);border:1px solid var(--border-strong)">Створити ще один запис</button>`;
@@ -605,6 +606,7 @@
             <span>Орієнтовна сума:</span>
             <strong>${est.total > 0 ? `${est.isFrom ? 'від ' : '~'}${fmtMoney(est.total)}` : 'Уточнюється на місці'}</strong>
           </div>` : ''}
+          <div class="summary-note">ℹ️ Остаточну ціну оголошує майстер після огляду авто.</div>
         </div>
 
         <div class="form-group">
@@ -756,7 +758,7 @@
   async function init() {
     initTelegramWebApp();
     try {
-      const res = await fetch('./config.json?v=6', { cache: 'no-cache' });
+      const res = await fetch('./config.json?v=8', { cache: 'no-cache' });
       if (!res.ok) throw new Error('Не вдалося завантажити config.json');
       CFG = await res.json();
       const titleEl = document.getElementById('workshopTitle');
