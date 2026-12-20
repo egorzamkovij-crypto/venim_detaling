@@ -452,13 +452,14 @@
         </div>`;
     } else if (step === 1) {
       const cat = getPriceCategory();
+      const radiiList = Array.isArray(state.carType?.radii) ? state.carType.radii : CFG.radii;
       panel.innerHTML = `
         <div class="panel-head">
           <div class="panel-title">2. Оберіть радіус коліс</div>
           <div class="panel-hint">Під кожним радіусом вказана базова ціна перевзувки 4 коліс</div>
         </div>
         <div class="tiles-grid radii">
-          ${CFG.radii.map(r => {
+          ${radiiList.map(r => {
             const entry = getRadiusPriceEntry(cat, r);
             const pTxt = entry?.w4 ? `${entry.w4} ${CFG.currency}` : '';
             return `
@@ -752,7 +753,7 @@
   async function init() {
     initTelegramWebApp();
     try {
-      const res = await fetch('./config.json', { cache: 'no-cache' });
+      const res = await fetch('./config.json?v=4', { cache: 'no-cache' });
       if (!res.ok) throw new Error('Не вдалося завантажити config.json');
       CFG = await res.json();
       const titleEl = document.getElementById('workshopTitle');

@@ -11,20 +11,18 @@
   },
   "carTypes": [
     { "id": "passenger", "label": "Легковий", "short": "Легковий", "priceCategory": "passenger" },
-    { "id": "crossover", "label": "Кросовер / SUV", "short": "Кросовер", "priceCategory": "suv" },
-    { "id": "offroad", "label": "Позашляховик", "short": "Позашляховик", "priceCategory": "suv" },
-    { "id": "van", "label": "Бус / Мікроавтобус", "short": "Бус", "priceCategory": "van" }
+    { "id": "crossover", "label": "Кросовер / SUV", "short": "Кросовер", "priceCategory": "suv", "radii": ["R14", "R15", "R16", "R17", "R18", "R19", "R20", "R21", "R22"] },
+    { "id": "van", "label": "Бус / Мікроавтобус", "short": "Бус", "priceCategory": "van", "radii": ["R14", "R15", "R16", "R17", "R18", "R19", "R20", "R21", "R22"] }
   ],
   "radii": ["R13", "R14", "R15", "R16", "R17", "R18", "R19", "R20", "R21", "R22"],
   "diskTypes": [
     { "id": "steel", "label": "Сталеві", "short": "Сталеві", "rollingKey": "steel", "surchargePct": 0 },
-    { "id": "alloy", "label": "Литі", "short": "Литі", "rollingKey": "alloy", "surchargePct": 0 },
-    { "id": "runflat", "label": "RunFlat / низький профіль", "short": "RunFlat", "rollingKey": "alloy", "surchargePct": 0, "note": "Можлива доплата за складність на місці" }
+    { "id": "alloy", "label": "Литі", "short": "Литі", "rollingKey": "alloy", "surchargePct": 0 }
   ],
   "services": [
     { "id": "seasonal", "label": "Сезонна перевзувка", "short": "Перевзувка", "mode": "full", "duration": 60, "defaultWheels": 4, "preset": "full4" },
     { "id": "balance", "label": "Балансування", "short": "Балансування", "mode": "pos", "duration": 30, "defaultWheels": 4, "preset": "balance" },
-    { "id": "patch", "label": "Ремонт проколу / латка", "short": "Латка", "mode": "fixed_per_wheel", "fixedPrice": 100, "duration": 30, "defaultWheels": 1, "preset": "other", "note": "Латка PFN від 100 грн, кордова від 150 грн" },
+    { "id": "patch", "label": "Ремонт прокола", "short": "Ремонт прокола", "mode": "fixed_per_wheel", "fixedPrice": 100, "duration": 30, "defaultWheels": 1, "preset": "other", "note": "Латка PFN від 100 грн, кордова від 150 грн" },
     { "id": "rolling", "label": "Рихтування диска", "short": "Рихтування", "mode": "rolling", "duration": 30, "defaultWheels": 1, "preset": "rolling" },
     { "id": "storage", "label": "Сезонне зберігання", "short": "Зберігання", "mode": "fixed_flat", "fixedPrice": 1200, "duration": 30, "defaultWheels": 4, "preset": "other", "unit": "комплект" },
     { "id": "pressure", "label": "Перевірка тиску / підкачка", "short": "Тиск / підкачка", "mode": "fixed_flat", "fixedPrice": 50, "duration": 15, "defaultWheels": 4, "preset": "other", "unit": "авто" }
@@ -36,7 +34,7 @@
   ],
   "extras": [
     { "id": "valves", "label": "Нові вентилі", "priceType": "per_wheel", "price": 50, "unit": "шт" },
-    { "id": "sealant", "label": "Герметик борту", "priceType": "pos", "price": null, "unit": "колесо" },
+    { "id": "sealant", "label": "Чистка диска", "priceType": "pos", "price": null, "unit": "колесо" },
     { "id": "bags", "label": "Пакети для шин", "priceType": "per_wheel", "price": 15, "unit": "шт" }
   ],
   "prices": {
