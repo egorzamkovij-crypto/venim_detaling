@@ -12,6 +12,7 @@
 
   let CFG = null;
   let toastTimer = null;
+  let slotsReqId = 0;
   const tg = (typeof window !== 'undefined' && window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
   const inTelegram = Boolean(tg && ((tg.platform && tg.platform !== 'unknown') || tg.initData));
 
@@ -247,6 +248,7 @@
   }
 
   async function loadSlotsForDate(date) {
+    const reqId = ++slotsReqId;
     const dur = state.service?.duration || 60;
     state.slotsLoading = true;
     state.slotsReason = '';
@@ -254,22 +256,27 @@
     state.time = '';
     renderStepPanel();
 
-    // Stage 3 will connect live Supabase slots; for now try API and fall back cleanly
     let loaded = false;
+    let nextSlots = [];
+    let nextReason = '';
     if (CFG.slotsApiUrl) {
       try {
         const res = await fetch(`${CFG.slotsApiUrl}?action=slots&date=${encodeURIComponent(date)}&duration=${dur}`);
         if (res.ok) {
           const data = await res.json();
           if (data && Array.isArray(data.free_slots)) {
-            state.slots = data.free_slots;
-            state.slotsReason = data.reason || (data.free_slots.length ? '' : 'На цю дату вільних слотів немає.');
+            nextSlots = data.free_slots;
+            nextReason = data.reason || (data.free_slots.length ? '' : 'На цю дату вільних слотів немає.');
             loaded = true;
           }
         }
       } catch (_) {}
     }
-    if (!loaded) {
+    if (reqId !== slotsReqId) return; // Discard stale response if user switched dates
+    if (loaded) {
+      state.slots = nextSlots;
+      state.slotsReason = nextReason;
+    } else {
       const fb = generateFallbackSlots(date, dur);
       state.slots = fb.slots;
       state.slotsReason = fb.reason;
