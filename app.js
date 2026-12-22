@@ -746,8 +746,12 @@
 
       const slotBtn = e.target.closest('[data-pick-time]');
       if (slotBtn) {
+        haptic('select');
         state.time = slotBtn.dataset.pickTime;
-        renderStepPanel();
+        document.querySelectorAll('#stepPanel [data-pick-time]').forEach((b) => {
+          b.classList.toggle('selected', b === slotBtn);
+        });
+        syncTelegramChrome();
       }
     });
 
@@ -765,7 +769,7 @@
   async function init() {
     initTelegramWebApp();
     try {
-      const res = await fetch('./config.json?v=8', { cache: 'no-cache' });
+      const res = await fetch('./config.json?v=9', { cache: 'no-cache' });
       if (!res.ok) throw new Error('Не вдалося завантажити config.json');
       CFG = await res.json();
       const titleEl = document.getElementById('workshopTitle');

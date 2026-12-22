@@ -24,7 +24,7 @@
     { "id": "seasonal", "label": "Сезонна перевзувка", "short": "Перевзувка", "mode": "full", "duration": 60, "defaultWheels": 4, "preset": "full4" },
     { "id": "balance", "label": "Балансування", "short": "Балансування", "mode": "pos", "duration": 30, "defaultWheels": 4, "preset": "balance" },
     { "id": "patch", "label": "Ремонт прокола", "short": "Ремонт прокола", "mode": "fixed_per_wheel", "fixedPrice": 100, "duration": 30, "defaultWheels": 1, "preset": "other", "note": "Латка PFN від 100 грн, кордова від 150 грн" },
-    { "id": "vulcanization", "label": "Вулканізація", "short": "Вулканізація", "mode": "fixed_flat", "fixedPrice": 0, "duration": 120, "defaultWheels": 1, "preset": "other" },
+    { "id": "vulcanization", "label": "Вулканізація", "short": "Вулканізація", "mode": "fixed_flat", "fixedPrice": 0, "duration": 120, "defaultWheels": 1, "preset": "vulcanization" },
     { "id": "rolling", "label": "Рихтування диска", "short": "Рихтування", "mode": "rolling", "duration": 30, "defaultWheels": 1, "preset": "rolling" },
     { "id": "storage", "label": "Сезонне зберігання", "short": "Зберігання", "mode": "fixed_flat", "fixedPrice": 1200, "duration": 30, "defaultWheels": 4, "preset": "other", "unit": "комплект" },
     { "id": "pressure", "label": "Перевірка тиску / підкачка", "short": "Тиск / підкачка", "mode": "fixed_flat", "fixedPrice": 50, "duration": 15, "defaultWheels": 4, "preset": "other", "unit": "авто" }
